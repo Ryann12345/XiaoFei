@@ -23,7 +23,7 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# 自定义 CSS 样式 - 完全覆盖默认样式
+# 自定义 CSS 样式 - 使用 :has() 选择器来给包含标记的容器添加卡片样式
 st.markdown("""
 <style>
     /* 全局背景 */
@@ -60,6 +60,50 @@ st.markdown("""
     .page-header h1 {
         font-size: 2rem;
         margin-bottom: 0.5rem;
+    }
+    
+    /* 区域标题 */
+    .section-title {
+        color: #89dceb;
+        font-size: 1.375rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        padding-left: 0.25rem;
+    }
+    
+    /* 卡片标题 */
+    .card-title {
+        color: #89dceb;
+        font-size: 1rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    /* ================================================
+       核心：使用 :has() 选择器给包含标记的容器添加卡片样式
+       这是解决空阴影块问题的关键！
+       ================================================ */
+    
+    /* 选中包含 .card-marker 的容器 - 图表卡片 */
+    [data-testid="stVerticalBlock"]:has(> div > [data-testid="stMarkdownContainer"] .card-marker-chart) {
+        background-color: #181825;
+        border-radius: 12px;
+        padding: 1.25rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        border: 1px solid #313244;
+        margin-bottom: 1.5rem;
+    }
+    
+    /* 选中包含 .card-marker-table 的容器 - 表格卡片 */
+    [data-testid="stVerticalBlock"]:has(> div > [data-testid="stMarkdownContainer"] .card-marker-table) {
+        background-color: #181825;
+        border-radius: 12px;
+        padding: 1.25rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        border: 1px solid #313244;
     }
     
     /* 统计卡片样式 */
@@ -107,44 +151,6 @@ st.markdown("""
     
     .stat-value-positive { color: #a6e3a1; }
     .stat-value-negative { color: #f38ba8; }
-    
-    /* 区域标题 */
-    .section-title {
-        color: #89dceb;
-        font-size: 1.375rem;
-        font-weight: 600;
-        margin-bottom: 1rem;
-        padding-left: 0.25rem;
-    }
-    
-    /* 图表卡片 */
-    .chart-wrapper {
-        background-color: #181825;
-        border-radius: 12px;
-        padding: 1.25rem;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
-        border: 1px solid #313244;
-        margin-bottom: 1.5rem;
-    }
-    
-    .chart-title {
-        color: #89dceb;
-        font-size: 1rem;
-        font-weight: 600;
-        margin-bottom: 1rem;
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-    }
-    
-    /* 表格卡片 */
-    .table-wrapper {
-        background-color: #181825;
-        border-radius: 12px;
-        padding: 1.25rem;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
-        border: 1px solid #313244;
-    }
     
     /* 侧边栏标题 */
     .sidebar-title {
@@ -442,6 +448,21 @@ st.markdown("""
     /* 移除 Streamlit 底部的 "Made with Streamlit" */
     footer {
         visibility: hidden;
+    }
+    
+    /* 图表样式优化 */
+    .js-plotly-plot .plotly .main-svg {
+        border-radius: 8px;
+    }
+    
+    /* 确保图表占满容器 */
+    [data-testid="stPlotlyChart"] {
+        width: 100% !important;
+    }
+    
+    /* 确保表格占满容器 */
+    [data-testid="stDataFrame"] {
+        width: 100% !important;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -949,22 +970,29 @@ def main():
         # 间距
         st.markdown('<div style="margin-top: 2rem;"></div>', unsafe_allow_html=True)
         
-        # 数据可视化标题
+        # 数据可视化标题（这是区域标题，不是卡片标题）
         st.markdown('<div class="section-title">📊 数据可视化</div>', unsafe_allow_html=True)
         
-        # 第一行图表
+        # ============================================
+        # 关键：第一行图表 - 使用 st.container() + 标记元素
+        # 不再使用分开的 st.markdown('<div>') 和 st.markdown('</div>')
+        # ============================================
+        
         row1_col1, row1_col2 = st.columns(2)
         
+        # 第一个图表卡片：消费类别分布
         with row1_col1:
-            # 支出数据
-            expense_df = filtered_df[filtered_df['类型'] == '支出']
-            
-            # 创建容器渲染图表卡片
+            # 使用 st.container() 创建独立容器
             with st.container():
-                # 渲染卡片开始
-                st.markdown('<div class="chart-wrapper">', unsafe_allow_html=True)
-                st.markdown('<div class="chart-title">🥧 消费类别分布</div>', unsafe_allow_html=True)
+                # 标记元素：用于 CSS :has() 选择器定位这个容器
+                # 这个元素是隐藏的，但它让 CSS 能够选中包含它的整个 container
+                st.markdown('<div class="card-marker-chart"></div>', unsafe_allow_html=True)
                 
+                # 卡片标题
+                st.markdown('<h3 class="card-title">🥧 消费类别分布</h3>', unsafe_allow_html=True)
+                
+                # 图表内容
+                expense_df = filtered_df[filtered_df['类型'] == '支出']
                 if not expense_df.empty:
                     fig_pie = create_category_pie_chart(expense_df)
                     if fig_pie:
@@ -976,15 +1004,17 @@ def main():
                         <div>暂无支出数据</div>
                     </div>
                     """, unsafe_allow_html=True)
-                
-                # 渲染卡片结束
-                st.markdown('</div>', unsafe_allow_html=True)
         
+        # 第二个图表卡片：近30天消费趋势
         with row1_col2:
             with st.container():
-                st.markdown('<div class="chart-wrapper">', unsafe_allow_html=True)
-                st.markdown('<div class="chart-title">📈 近30天消费趋势</div>', unsafe_allow_html=True)
+                # 标记元素
+                st.markdown('<div class="card-marker-chart"></div>', unsafe_allow_html=True)
                 
+                # 卡片标题
+                st.markdown('<h3 class="card-title">📈 近30天消费趋势</h3>', unsafe_allow_html=True)
+                
+                # 图表内容
                 fig_trend = create_trend_line_chart(filtered_df)
                 if fig_trend:
                     st.plotly_chart(fig_trend, use_container_width=True, config={'displayModeBar': False})
@@ -995,14 +1025,18 @@ def main():
                         <div>暂无趋势数据</div>
                     </div>
                     """, unsafe_allow_html=True)
-                
-                st.markdown('</div>', unsafe_allow_html=True)
         
-        # 第二行图表 - 收入与支出对比
+        # ============================================
+        # 第三个图表卡片：收入与支出对比
+        # ============================================
         with st.container():
-            st.markdown('<div class="chart-wrapper">', unsafe_allow_html=True)
-            st.markdown('<div class="chart-title">📊 收入与支出对比</div>', unsafe_allow_html=True)
+            # 标记元素
+            st.markdown('<div class="card-marker-chart"></div>', unsafe_allow_html=True)
             
+            # 卡片标题
+            st.markdown('<h3 class="card-title">📊 收入与支出对比</h3>', unsafe_allow_html=True)
+            
+            # 图表内容
             fig_compare = create_comparison_bar_chart(filtered_df)
             if fig_compare:
                 st.plotly_chart(fig_compare, use_container_width=True, config={'displayModeBar': False})
@@ -1013,14 +1047,18 @@ def main():
                     <div>暂无对比数据</div>
                 </div>
                 """, unsafe_allow_html=True)
-            
-            st.markdown('</div>', unsafe_allow_html=True)
         
+        # ============================================
         # 详细数据表格
+        # ============================================
+        
+        # 区域标题
         st.markdown('<div class="section-title">📋 详细数据</div>', unsafe_allow_html=True)
         
+        # 表格卡片
         with st.container():
-            st.markdown('<div class="table-wrapper">', unsafe_allow_html=True)
+            # 标记元素 - 表格卡片使用不同的标记类
+            st.markdown('<div class="card-marker-table"></div>', unsafe_allow_html=True)
             
             # 显示数据表格
             display_df = filtered_df.copy()
@@ -1047,8 +1085,6 @@ def main():
                     "备注": st.column_config.TextColumn("备注", width="large")
                 }
             )
-            
-            st.markdown('</div>', unsafe_allow_html=True)
     else:
         st.markdown("""
         <div style="margin-top: 2rem;">
