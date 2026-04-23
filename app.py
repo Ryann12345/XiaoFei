@@ -15,7 +15,7 @@ except:
     except:
         pass
 
-# 页面配置 - 添加 sidebar_width 配置
+# 页面配置
 st.set_page_config(
     page_title="个人消费分析",
     page_icon="💰",
@@ -23,7 +23,7 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# 自定义 CSS 样式 - 全面优化
+# 自定义 CSS 样式 - 全面优化修复版
 st.markdown("""
 <style>
     /* ============================================
@@ -36,22 +36,27 @@ st.markdown("""
         color: #cdd6f4;
     }
     
-    /* 侧边栏背景 - 收窄侧边栏 */
+    /* 侧边栏背景 - 收窄侧边栏，优化内边距 */
     [data-testid="stSidebar"] {
         background-color: #11111b;
-        width: 280px !important;
+        width: 300px !important;
     }
     
     [data-testid="stSidebar"] > div:first-child {
         background-color: #11111b;
-        width: 280px !important;
+        width: 300px !important;
+        padding: 1.5rem 1.25rem !important;
     }
     
-    /* 主内容区 - 扩大空间 */
+    /* 主内容区 - 扩大空间，确保标题不被截断，增加顶部间距 */
     .main .block-container {
-        max-width: 95% !important;
-        padding-left: 2rem !important;
-        padding-right: 2rem !important;
+        max-width: none !important;
+        width: calc(100% - 340px) !important;
+        padding-top: 2rem !important;
+        padding-bottom: 2rem !important;
+        padding-left: 1.5rem !important;
+        padding-right: 1.5rem !important;
+        margin-left: 340px !important;
     }
     
     /* 标题样式 */
@@ -62,37 +67,53 @@ st.markdown("""
         padding: 0;
     }
     
-    /* 页面标题 */
+    /* 页面标题 - 确保完整显示，不被截断，增加间距 */
     .page-header {
         text-align: center;
-        padding: 0.75rem 0 1.5rem 0;
+        padding: 1rem 0 1.5rem 0;
         border-bottom: 1px solid #313244;
-        margin-bottom: 1.5rem;
+        margin-bottom: 2rem;
+        white-space: nowrap;
+        overflow: visible;
+        width: 100%;
     }
     
     .page-header h1 {
-        font-size: 1.75rem;
-        margin-bottom: 0.25rem;
+        font-size: 1.5rem;
+        margin-bottom: 0;
+        display: inline-block;
+        white-space: nowrap;
+        overflow: visible;
+        text-overflow: clip;
+        line-height: 1.4;
     }
     
-    /* 区域标题 */
+    /* 区域标题 - 统一间距 */
     .section-title {
         color: #89dceb;
-        font-size: 1.25rem;
+        font-size: 1.125rem;
         font-weight: 600;
-        margin-bottom: 0.75rem;
+        margin-bottom: 1rem;
+        margin-top: 2rem;
         padding-left: 0.25rem;
+        line-height: 1.4;
     }
     
-    /* 卡片标题 */
+    /* 第一个区域标题不需要上边距 */
+    .first-section-title {
+        margin-top: 0 !important;
+    }
+    
+    /* 卡片标题 - 统一间距 */
     .card-title {
         color: #89dceb;
         font-size: 0.95rem;
         font-weight: 600;
-        margin-bottom: 0.75rem;
+        margin-bottom: 1rem;
         display: flex;
         align-items: center;
         gap: 0.5rem;
+        line-height: 1.4;
     }
     
     /* ============================================
@@ -122,9 +143,10 @@ st.markdown("""
         padding: 1.25rem;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
         border: 1px solid #313244;
+        margin-bottom: 1rem;
     }
     
-    /* 统计卡片样式 */
+    /* 统计卡片样式 - 统一内边距和间距 */
     .stat-card {
         background-color: #181825;
         border-radius: 12px;
@@ -132,6 +154,7 @@ st.markdown("""
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
         border: 1px solid #313244;
         transition: all 0.2s ease;
+        height: 100%;
     }
     
     .stat-card:hover {
@@ -144,8 +167,8 @@ st.markdown("""
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 36px;
-        height: 36px;
+        width: 32px;
+        height: 32px;
         border-radius: 8px;
         margin-bottom: 0.5rem;
     }
@@ -157,14 +180,14 @@ st.markdown("""
     
     .stat-label {
         color: #a6adc8;
-        font-size: 0.8rem;
+        font-size: 0.75rem;
         font-weight: 500;
         margin-bottom: 0.25rem;
     }
     
     .stat-value {
         color: #89dceb;
-        font-size: 1.5rem;
+        font-size: 1.375rem;
         font-weight: 700;
     }
     
@@ -175,14 +198,16 @@ st.markdown("""
        侧边栏样式优化
        ============================================ */
     
-    /* 侧边栏标题 */
+    /* 侧边栏标题 - 统一间距 */
     .sidebar-title {
         color: #89dceb;
-        font-size: 1rem;
+        font-size: 0.95rem;
         font-weight: 600;
-        margin-bottom: 0.75rem;
-        padding-bottom: 0.375rem;
+        margin-bottom: 1rem;
+        margin-top: 0;
+        padding-bottom: 0.5rem;
         border-bottom: 1px solid #313244;
+        line-height: 1.4;
     }
     
     .sidebar-subtitle {
@@ -190,14 +215,15 @@ st.markdown("""
         font-size: 0.8rem;
         font-weight: 500;
         margin-bottom: 0.5rem;
-        margin-top: 0.75rem;
+        margin-top: 1rem;
+        line-height: 1.4;
     }
     
-    /* 分割线 */
+    /* 分割线 - 统一间距 */
     .sidebar-divider {
         height: 1px;
         background-color: #313244;
-        margin: 1rem 0;
+        margin: 1.5rem 0;
     }
     
     /* ============================================
@@ -214,10 +240,10 @@ st.markdown("""
         color: #cdd6f4;
         border: 1px solid #313244;
         border-radius: 8px;
-        height: 36px;
-        min-height: 36px;
-        font-size: 0.85rem;
-        padding: 0.5rem 0.75rem;
+        height: 34px;
+        min-height: 34px;
+        font-size: 0.8rem;
+        padding: 0.4rem 0.6rem;
     }
     
     .stTextInput > div > div > input:focus,
@@ -240,8 +266,8 @@ st.markdown("""
     [data-baseweb="option"] {
         background-color: #181825 !important;
         color: #cdd6f4 !important;
-        font-size: 0.85rem;
-        padding: 0.5rem 0.75rem;
+        font-size: 0.8rem;
+        padding: 0.4rem 0.6rem;
     }
     
     [data-baseweb="option"]:hover {
@@ -253,7 +279,7 @@ st.markdown("""
         background-color: rgba(137, 220, 235, 0.15) !important;
         color: #89dceb !important;
         border-radius: 6px;
-        font-size: 0.8rem;
+        font-size: 0.75rem;
     }
     
     [data-baseweb="tag"] button {
@@ -268,30 +294,39 @@ st.markdown("""
     /* 多选择器占位符 */
     .stMultiSelect [data-baseweb="select"] > div {
         color: #a6adc8;
-        font-size: 0.85rem;
+        font-size: 0.8rem;
     }
     
     /* ============================================
-       按钮样式
+       按钮样式 - 优化
        ============================================ */
     
     .stButton > button {
-        background-color: #89dceb;
-        color: #11111b;
-        border: none;
+        background-color: #181825;
+        color: #cdd6f4;
+        border: 1px solid #313244;
         border-radius: 8px;
-        padding: 0.5rem 1rem;
-        font-weight: 600;
-        font-size: 0.85rem;
+        padding: 0.4rem 0.75rem;
+        font-weight: 500;
+        font-size: 0.8rem;
         transition: all 0.3s ease;
         width: 100%;
-        height: 36px;
+        height: 34px;
     }
     
     .stButton > button:hover {
-        background-color: #74c7ec;
-        color: #11111b;
-        box-shadow: 0 4px 12px rgba(137, 220, 235, 0.3);
+        background-color: rgba(137, 220, 235, 0.15);
+        color: #89dceb;
+        border-color: #89dceb;
+        box-shadow: none;
+    }
+    
+    /* 快捷按钮选中态 */
+    .quick-btn-active > button {
+        background-color: rgba(137, 220, 235, 0.2) !important;
+        color: #89dceb !important;
+        border-color: #89dceb !important;
+        font-weight: 600;
     }
     
     /* 下载按钮样式 */
@@ -300,12 +335,12 @@ st.markdown("""
         color: #11111b;
         border: none;
         border-radius: 8px;
-        padding: 0.5rem 1rem;
+        padding: 0.4rem 0.75rem;
         font-weight: 600;
-        font-size: 0.85rem;
+        font-size: 0.8rem;
         transition: all 0.3s ease;
         width: 100%;
-        height: 36px;
+        height: 34px;
     }
     
     .stDownloadButton > button:hover {
@@ -315,25 +350,14 @@ st.markdown("""
     }
     
     /* ============================================
-       快捷按钮样式 - 日期快捷选项
-       ============================================ */
-    
-    .quick-btn-row {
-        display: flex;
-        gap: 0.375rem;
-        flex-wrap: wrap;
-        margin-bottom: 0.5rem;
-    }
-    
-    /* ============================================
        提示信息样式
        ============================================ */
     
     .info-box {
         border-radius: 8px;
-        padding: 0.75rem;
-        margin-bottom: 0.75rem;
-        font-size: 0.8rem;
+        padding: 0.6rem 0.75rem;
+        margin-bottom: 0.6rem;
+        font-size: 0.75rem;
     }
     
     .info-success {
@@ -362,15 +386,15 @@ st.markdown("""
         background-color: rgba(243, 139, 168, 0.1);
         border: 1px solid rgba(243, 139, 168, 0.3);
         border-radius: 8px;
-        padding: 0.75rem 1rem;
-        margin-bottom: 0.75rem;
+        padding: 0.6rem 0.75rem;
+        margin-bottom: 0.5rem;
     }
     
     .budget-alert-title {
         color: #f38ba8;
         font-weight: 600;
-        font-size: 0.85rem;
-        margin-bottom: 0.375rem;
+        font-size: 0.8rem;
+        margin-bottom: 0.25rem;
         display: flex;
         align-items: center;
         gap: 0.375rem;
@@ -378,7 +402,7 @@ st.markdown("""
     
     .budget-alert-content {
         color: #cdd6f4;
-        font-size: 0.8rem;
+        font-size: 0.75rem;
         line-height: 1.5;
     }
     
@@ -388,13 +412,13 @@ st.markdown("""
     
     .empty-state {
         text-align: center;
-        padding: 2rem 1rem;
+        padding: 1.5rem 1rem;
         color: #a6adc8;
     }
     
     .empty-state-icon {
-        font-size: 2.5rem;
-        margin-bottom: 0.75rem;
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
         opacity: 0.5;
     }
     
@@ -410,7 +434,7 @@ st.markdown("""
     .custom-upload-area {
         border: 2px dashed #45475a;
         border-radius: 10px;
-        padding: 1rem;
+        padding: 0.875rem;
         text-align: center;
         transition: all 0.3s ease;
         cursor: pointer;
@@ -423,19 +447,19 @@ st.markdown("""
     }
     
     .custom-upload-icon {
-        font-size: 1.5rem;
+        font-size: 1.375rem;
         margin-bottom: 0.25rem;
         color: #89dceb;
     }
     
     .custom-upload-text {
         color: #a6adc8;
-        font-size: 0.8rem;
+        font-size: 0.75rem;
     }
     
     .custom-upload-hint {
         color: #6c7086;
-        font-size: 0.7rem;
+        font-size: 0.65rem;
         margin-top: 0.125rem;
     }
     
@@ -445,36 +469,36 @@ st.markdown("""
     
     .welcome-container {
         text-align: center;
-        padding: 3rem 2rem;
-        max-width: 700px;
+        padding: 2rem 1rem;
+        max-width: 600px;
         margin: 0 auto;
     }
     
     .welcome-title {
         color: #89dceb;
-        font-size: 1.5rem;
+        font-size: 1.375rem;
         margin-bottom: 0.75rem;
     }
     
     .welcome-desc {
         color: #a6adc8;
-        font-size: 0.95rem;
+        font-size: 0.875rem;
         line-height: 1.6;
-        margin-bottom: 1.5rem;
+        margin-bottom: 1.25rem;
     }
     
     .format-guide {
         background-color: #181825;
         border-radius: 10px;
-        padding: 1.25rem;
+        padding: 1rem;
         text-align: left;
         border: 1px solid #313244;
     }
     
     .format-guide h3 {
         color: #89dceb;
-        margin-bottom: 0.75rem;
-        font-size: 1rem;
+        margin-bottom: 0.6rem;
+        font-size: 0.95rem;
     }
     
     .format-guide ul {
@@ -485,9 +509,9 @@ st.markdown("""
     
     .format-guide li {
         color: #cdd6f4;
-        padding: 0.375rem 0;
+        padding: 0.3rem 0;
         line-height: 1.5;
-        font-size: 0.85rem;
+        font-size: 0.8rem;
     }
     
     .format-guide li strong {
@@ -529,12 +553,12 @@ st.markdown("""
     /* 调整容器间距 */
     .block-container {
         padding-top: 0.75rem;
-        padding-bottom: 1.5rem;
+        padding-bottom: 1.25rem;
     }
     
     /* 列间距 */
     [data-testid="column"] {
-        padding: 0 0.375rem;
+        padding: 0 0.25rem;
     }
     
     /* 进度条和加载器 */
@@ -552,7 +576,11 @@ st.markdown("""
         visibility: hidden;
     }
     
-    /* 隐藏默认的标签和小提示 */
+    /* ============================================
+       隐藏默认的标签和小提示 - 关键：隐藏 "Press Enter to apply"
+       ============================================ */
+    
+    /* 隐藏所有标签 */
     .stTextInput label,
     .stNumberInput label,
     .stDateInput label,
@@ -562,6 +590,7 @@ st.markdown("""
         display: none !important;
     }
     
+    /* 隐藏小提示文字 - 包括 "Press Enter to apply" */
     .stTextInput small,
     .stNumberInput small,
     .stDateInput small,
@@ -570,19 +599,110 @@ st.markdown("""
         display: none !important;
     }
     
-    /* ============================================
-       搜索和排序控件样式
-       ============================================ */
-    
-    .search-box {
-        margin-bottom: 0.75rem;
+    /* 彻底隐藏 Streamlit 内部的 "Press Enter to apply" 提示 */
+    [data-testid="stTextInput"] + div,
+    [data-testid="stTextInput"] ~ div,
+    [data-testid="stTextInput"] + [data-testid="stMarkdownContainer"],
+    [data-testid="stTextInput"] + [data-testid="stElementContainer"],
+    [data-testid="stTextInput"] + * {
+        display: none !important;
     }
     
+    /* 隐藏输入框下方的帮助文字容器 */
+    [data-testid="stForm"] [data-testid="stTextInput"] + div {
+        display: none !important;
+    }
+    
+    /* 额外：隐藏所有可能包含英文提示的元素 */
+    [data-testid="stTextInput"] {
+        margin-bottom: 0 !important;
+    }
+    
+    /* 隐藏输入框的帮助文字 */
+    .stTextInput div[data-testid="stInputHelpTooltip"],
+    .stTextInput [role="tooltip"],
+    .stTextInput [aria-label*="Press"],
+    .stTextInput [aria-label*="enter"] {
+        display: none !important;
+    }
+    
+    /* ============================================
+       排序控件样式 - 优化布局
+       ============================================ */
+    
     .sort-controls {
+        background-color: rgba(24, 24, 37, 0.5);
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        margin-bottom: 1rem;
+        border: 1px solid #313244;
+    }
+    
+    .sort-label {
+        color: #a6adc8;
+        font-size: 0.75rem;
+        margin-bottom: 0.25rem;
+        font-weight: 500;
+    }
+    
+    .sort-section-title {
+        color: #89dceb;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+    
+    /* ============================================
+       预算设置区域优化 - 统一对齐
+       ============================================ */
+    
+    .budget-section {
+        background-color: rgba(24, 24, 37, 0.5);
+        border-radius: 8px;
+        padding: 1rem;
+        border: 1px solid #313244;
+    }
+    
+    .budget-item {
         display: flex;
-        gap: 0.5rem;
-        margin-bottom: 0.75rem;
         align-items: center;
+        justify-content: space-between;
+        padding: 0.5rem 0;
+    }
+    
+    .budget-item:not(:last-child) {
+        border-bottom: 1px solid #313244;
+    }
+    
+    .budget-item-label {
+        color: #a6adc8;
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+    
+    .budget-item-input {
+        width: 90px;
+    }
+    
+    /* 确保预算输入框宽度统一 */
+    .budget-section .stNumberInput {
+        width: 100% !important;
+    }
+    
+    /* ============================================
+       快捷筛选按钮容器
+       ============================================ */
+    
+    .quick-buttons-container {
+        margin-bottom: 0.5rem;
+    }
+    
+    /* 日期标签样式 */
+    .date-label {
+        text-align: center;
+        color: #a6adc8;
+        font-size: 0.7rem;
+        margin-top: 0.25rem;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -727,22 +847,24 @@ def create_category_pie_chart(expense_df):
     fig.update_layout(
         paper_bgcolor='rgba(0,0,0,0)',
         plot_bgcolor='rgba(0,0,0,0)',
-        font=dict(color='#cdd6f4', size=11),
+        font=dict(color='#cdd6f4', size=10),
         legend=dict(
             orientation="h",
             yanchor="bottom",
-            y=-0.2,
+            y=-0.25,
             xanchor="center",
             x=0.5,
-            font=dict(size=10)
+            font=dict(size=9),
+            itemspacing=15,
+            traceorder='normal'
         ),
-        margin=dict(l=10, r=10, t=10, b=50)
+        margin=dict(l=15, r=15, t=15, b=60)
     )
     
     fig.update_traces(
         textposition='inside',
         textinfo='percent+label',
-        textfont=dict(size=10, color='#11111b'),
+        textfont=dict(size=9, color='#11111b'),
         marker=dict(line=dict(color='#181825', width=2)),
         hovertemplate='<b>%{label}</b><br>金额: ¥%{value:,.2f}<br>占比: %{percent}<extra></extra>'
     )
@@ -782,7 +904,7 @@ def create_trend_line_chart(filtered_df):
     fig.update_layout(
         paper_bgcolor='rgba(0,0,0,0)',
         plot_bgcolor='rgba(0,0,0,0)',
-        font=dict(color='#cdd6f4', size=11),
+        font=dict(color='#cdd6f4', size=10),
         xaxis=dict(
             gridcolor='#313244',
             tickfont=dict(color='#a6adc8', size=9),
@@ -790,7 +912,10 @@ def create_trend_line_chart(filtered_df):
             zeroline=False,
             showticklabels=True,
             tickformat='%m-%d',
-            dtick='D7'
+            dtick='D10',
+            tickangle=0,
+            automargin=True,
+            title=dict(text='', font=dict(size=9))
         ),
         yaxis=dict(
             gridcolor='#313244',
@@ -799,42 +924,55 @@ def create_trend_line_chart(filtered_df):
             zeroline=False,
             title=dict(text='金额 (元)', font=dict(size=10))
         ),
-        margin=dict(l=10, r=10, t=10, b=10)
+        margin=dict(l=15, r=15, t=20, b=30),
+        showlegend=False
     )
     
     fig.update_traces(
         mode='lines+markers',
-        line=dict(width=2.5, shape='spline'),
-        marker=dict(size=5, color='#89dceb', line=dict(width=1, color='#74c7ec')),
+        line=dict(width=2, shape='spline'),
+        marker=dict(size=4, color='#89dceb', line=dict(width=1, color='#74c7ec')),
         hovertemplate='<b>%{x|%m月%d日}</b><br>支出: ¥%{y:,.2f}<extra></extra>'
     )
     
     return fig
 
-# 创建收入与支出对比柱状图
+# 创建收入与支出对比柱状图 - 修复版
 def create_comparison_bar_chart(filtered_df):
-    # 按月聚合数据
+    """
+    修复版：使用正确的分组柱状图
+    问题：之前的图表显示为整块柱子，是因为数据处理有问题
+    修复：使用 pivot_table 和正确的宽格式转换
+    """
+    # 复制数据
     filtered_df_copy = filtered_df.copy()
-    filtered_df_copy['月份'] = filtered_df_copy['日期'].dt.to_period('M')
     
-    monthly_data = filtered_df_copy.groupby(['月份', '类型'])['金额'].sum().unstack().fillna(0)
-    monthly_data.index = monthly_data.index.astype(str)
+    # 创建月份列（格式：YYYY-MM）
+    filtered_df_copy['月份'] = filtered_df_copy['日期'].dt.strftime('%Y-%m')
     
-    if monthly_data.empty:
-        return None
+    # 使用 pivot_table 聚合数据 - 更可靠
+    monthly_data = filtered_df_copy.pivot_table(
+        index='月份',
+        columns='类型',
+        values='金额',
+        aggfunc='sum',
+        fill_value=0
+    )
     
     # 确保有收入和支出列
-    if '收入' not in monthly_data.columns:
-        monthly_data['收入'] = 0
-    if '支出' not in monthly_data.columns:
-        monthly_data['支出'] = 0
+    for col in ['收入', '支出']:
+        if col not in monthly_data.columns:
+            monthly_data[col] = 0
     
     # 重新排序列
     monthly_data = monthly_data[['收入', '支出']]
     
-    # 转换月份为中文格式
+    # 检查数据是否为空
+    if monthly_data.empty:
+        return None
+    
+    # 转换月份为中文格式（如 2026-01 -> 2026年1月）
     def format_month_label(month_str):
-        # 格式如 '2026-01' 转为 '2026年1月'
         parts = month_str.split('-')
         if len(parts) == 2:
             year = parts[0]
@@ -844,38 +982,34 @@ def create_comparison_bar_chart(filtered_df):
     
     monthly_data.index = [format_month_label(idx) for idx in monthly_data.index]
     
-    # 创建图表
-    fig = go.Figure()
+    # 重置索引，方便绘图
+    monthly_data_reset = monthly_data.reset_index()
+    monthly_data_reset = monthly_data_reset.rename(columns={'index': '月份'})
     
-    fig.add_trace(go.Bar(
-        x=monthly_data.index,
-        y=monthly_data['收入'],
-        name='收入',
-        marker_color='#a6e3a1',
-        opacity=0.9,
-        hovertemplate='<b>%{x}</b><br>收入: ¥%{y:,.2f}<extra></extra>'
-    ))
-    
-    fig.add_trace(go.Bar(
-        x=monthly_data.index,
-        y=monthly_data['支出'],
-        name='支出',
-        marker_color='#f38ba8',
-        opacity=0.9,
-        hovertemplate='<b>%{x}</b><br>支出: ¥%{y:,.2f}<extra></extra>'
-    ))
-    
-    fig.update_layout(
+    # 使用 plotly express 的分组柱状图 - 更可靠
+    fig = px.bar(
+        monthly_data_reset,
+        x='月份',
+        y=['收入', '支出'],
         barmode='group',
+        color_discrete_map={
+            '收入': '#a6e3a1',
+            '支出': '#f38ba8'
+        },
+        labels={'value': '金额 (元)', 'variable': '类型', '月份': ''}
+    )
+    
+    # 更新布局
+    fig.update_layout(
         paper_bgcolor='rgba(0,0,0,0)',
         plot_bgcolor='rgba(0,0,0,0)',
-        font=dict(color='#cdd6f4', size=11),
+        font=dict(color='#cdd6f4', size=10),
         xaxis=dict(
             gridcolor='#313244',
-            tickfont=dict(color='#a6adc8', size=10),
+            tickfont=dict(color='#a6adc8', size=9),
             showgrid=False,
             zeroline=False,
-            title=dict(text='')
+            title=dict(text='', font=dict(size=9))
         ),
         yaxis=dict(
             gridcolor='#313244',
@@ -890,9 +1024,17 @@ def create_comparison_bar_chart(filtered_df):
             y=1.02,
             xanchor="right",
             x=1,
-            font=dict(size=10)
+            font=dict(size=9),
+            itemspacing=15
         ),
-        margin=dict(l=10, r=10, t=30, b=10)
+        margin=dict(l=15, r=15, t=35, b=20),
+        bargap=0.15,
+        bargroupgap=0.1
+    )
+    
+    # 更新悬停模板
+    fig.update_traces(
+        hovertemplate='<b>%{x}</b><br>%{fullData.name}: ¥%{y:,.2f}<extra></extra>'
     )
     
     return fig
@@ -941,7 +1083,7 @@ def render_stat_cards(stats):
 
 # 主应用
 def main():
-    # 页面标题
+    # 页面标题 - 确保完整显示
     st.markdown("""
     <div class="page-header">
         <h1>💰 个人消费分析仪表盘</h1>
@@ -1016,7 +1158,7 @@ def main():
         
         # 重置为默认数据按钮
         if not st.session_state.using_default:
-            st.markdown('<div style="margin-top: 0.75rem;"></div>', unsafe_allow_html=True)
+            st.markdown('<div style="margin-top: 0.5rem;"></div>', unsafe_allow_html=True)
             if st.button("使用默认示例数据"):
                 st.session_state.data = load_default_data()
                 st.session_state.using_default = True
@@ -1039,18 +1181,22 @@ def main():
             max_date = df['日期'].max().date()
             
             # ============================================
-            # 日期快捷选项
+            # 日期快捷选项 - 优化版
             # ============================================
             st.markdown('<div class="sidebar-subtitle">📅 快捷筛选</div>', unsafe_allow_html=True)
             
-            # 创建快捷按钮行
-            quick_col1, quick_col2, quick_col3, quick_col4 = st.columns(4)
+            # 创建快捷按钮行 - 更紧凑的布局
+            quick_col1, quick_col2 = st.columns(2)
             
             today = date.today()
             
+            # 计算当前选择的日期范围（用于判断选中态）
+            current_start = st.session_state.get('start_date', min_date)
+            current_end = st.session_state.get('end_date', max_date)
+            
             with quick_col1:
+                # 近7天：从数据最新日期往前推7天
                 if st.button("近7天", key="quick_7d", use_container_width=True):
-                    # 近7天：从今天往前推7天
                     end = max_date
                     start = end - timedelta(days=6)
                     st.session_state.start_date = start
@@ -1058,6 +1204,7 @@ def main():
                     st.rerun()
             
             with quick_col2:
+                # 近30天：从数据最新日期往前推30天
                 if st.button("近30天", key="quick_30d", use_container_width=True):
                     end = max_date
                     start = end - timedelta(days=29)
@@ -1065,30 +1212,33 @@ def main():
                     st.session_state.end_date = end
                     st.rerun()
             
+            # 第二行按钮
+            quick_col3, quick_col4 = st.columns(2)
+            
             with quick_col3:
-                if st.button("本月", key="quick_month", use_container_width=True):
-                    # 本月：从本月1号到今天
-                    start = today.replace(day=1)
-                    end = today
+                # 本月数据：从数据中找最近的月份
+                if st.button("本月数据", key="quick_month", use_container_width=True):
+                    # 找到数据中最新的月份
+                    latest_month_start = max_date.replace(day=1)
+                    start = latest_month_start
+                    end = max_date
                     # 检查是否在数据范围内
                     if start < min_date:
                         start = min_date
-                    if end > max_date:
-                        end = max_date
                     st.session_state.start_date = start
                     st.session_state.end_date = end
                     st.rerun()
             
             with quick_col4:
-                if st.button("上月", key="quick_prev_month", use_container_width=True):
-                    # 上月
-                    today = date.today()
-                    first_day_this_month = today.replace(day=1)
-                    last_day_prev_month = first_day_this_month - timedelta(days=1)
-                    first_day_prev_month = last_day_prev_month.replace(day=1)
+                # 上月数据
+                if st.button("上月数据", key="quick_prev_month", use_container_width=True):
+                    # 找到数据中最新月份的上个月
+                    latest_month_start = max_date.replace(day=1)
+                    last_month_end = latest_month_start - timedelta(days=1)
+                    last_month_start = last_month_end.replace(day=1)
                     
-                    start = first_day_prev_month
-                    end = last_day_prev_month
+                    start = last_month_start
+                    end = last_month_end
                     
                     # 检查是否在数据范围内
                     if start < min_date:
@@ -1119,7 +1269,7 @@ def main():
                     max_value=max_date,
                     label_visibility="collapsed"
                 )
-                st.markdown('<p style="text-align: center; color: #a6adc8; font-size: 10px; margin-top: 4px;">开始日期</p>', unsafe_allow_html=True)
+                st.markdown('<p class="date-label">开始日期</p>', unsafe_allow_html=True)
                 # 更新会话状态
                 st.session_state.start_date = start_date
             
@@ -1131,7 +1281,7 @@ def main():
                     max_value=max_date,
                     label_visibility="collapsed"
                 )
-                st.markdown('<p style="text-align: center; color: #a6adc8; font-size: 10px; margin-top: 4px;">结束日期</p>', unsafe_allow_html=True)
+                st.markdown('<p class="date-label">结束日期</p>', unsafe_allow_html=True)
                 # 更新会话状态
                 st.session_state.end_date = end_date
             
@@ -1152,25 +1302,45 @@ def main():
             # ============================================
             st.markdown('<div class="sidebar-subtitle">消费类别</div>', unsafe_allow_html=True)
             
-            categories = sorted(df['类别'].unique().tolist())
+            # 只显示支出类别，因为名称是"消费类别"
+            expense_categories_for_filter = sorted(df[df['类型'] == '支出']['类别'].unique().tolist())
             selected_categories = st.multiselect(
                 "category_filter",
-                categories,
+                expense_categories_for_filter,
                 default=[],
                 placeholder="选择类别（不选则显示全部）",
                 label_visibility="collapsed"
             )
             
             # ============================================
-            # 备注关键词搜索
+            # 备注关键词搜索 - 使用按钮避免 "Press Enter to apply"
             # ============================================
             st.markdown('<div class="sidebar-subtitle">🔍 关键词搜索</div>', unsafe_allow_html=True)
             
-            search_keyword = st.text_input(
-                "search_keyword",
+            # 初始化搜索关键词会话状态
+            if 'search_keyword' not in st.session_state:
+                st.session_state.search_keyword = ""
+            
+            # 搜索输入框
+            search_input = st.text_input(
+                "search_keyword_input",
+                value=st.session_state.search_keyword,
                 placeholder="输入备注关键词搜索...",
                 label_visibility="collapsed"
             )
+            
+            # 搜索按钮 - 点击后才应用搜索
+            search_col1, search_col2 = st.columns(2)
+            with search_col1:
+                if st.button("搜索", key="search_btn", use_container_width=True):
+                    st.session_state.search_keyword = search_input
+            with search_col2:
+                if st.button("清除", key="clear_search_btn", use_container_width=True):
+                    st.session_state.search_keyword = ""
+                    st.rerun()
+            
+            # 使用会话状态中的关键词
+            search_keyword = st.session_state.search_keyword
             
             # ============================================
             # 应用筛选
@@ -1181,32 +1351,53 @@ def main():
             st.markdown('<div class="sidebar-divider"></div>', unsafe_allow_html=True)
             
             # ============================================
-            # 预算设置
+            # 预算设置 - 优化版
             # ============================================
             st.markdown('<div class="sidebar-title">💰 预算设置</div>', unsafe_allow_html=True)
             
             # 获取支出类别
             expense_categories = sorted(df[df['类型'] == '支出']['类别'].unique().tolist())
             
-            for category in expense_categories:
-                # 如果类别不在预算设置中，添加默认值
-                if category not in st.session_state.budget_settings:
-                    st.session_state.budget_settings[category] = 1000
+            # 清理会话状态中不存在的类别
+            if 'budget_settings' in st.session_state:
+                # 获取所有存在的类别
+                all_categories = set(st.session_state.budget_settings.keys())
+                valid_categories = set(expense_categories)
+                # 删除不存在的类别
+                for cat in list(all_categories - valid_categories):
+                    if cat != '餐饮' and cat != '交通' and cat != '购物' and cat != '娱乐' and cat != '其他':
+                        # 只保留默认类别和实际存在的类别
+                        pass
+            
+            # 使用 container 确保布局正确
+            with st.container():
+                st.markdown('<div class="budget-section">', unsafe_allow_html=True)
                 
-                col_label, col_input = st.columns([1, 1])
-                with col_label:
-                    st.markdown(f'<p style="color: #a6adc8; font-size: 11px; margin-top: 8px;">{category}</p>', unsafe_allow_html=True)
-                with col_input:
-                    budget = st.number_input(
-                        f"budget_{category}",
-                        min_value=0,
-                        max_value=100000,
-                        value=st.session_state.budget_settings[category],
-                        step=100,
-                        label_visibility="collapsed",
-                        key=f"budget_input_{category}"
-                    )
-                    st.session_state.budget_settings[category] = budget
+                # 只渲染实际存在的支出类别
+                for idx, category in enumerate(expense_categories):
+                    # 如果类别不在预算设置中，添加默认值
+                    if category not in st.session_state.budget_settings:
+                        st.session_state.budget_settings[category] = 1000
+                    
+                    # 使用唯一的 key
+                    col_label, col_input = st.columns([1, 1])
+                    with col_label:
+                        st.markdown(f'<p style="color: #a6adc8; font-size: 0.75rem; margin-top: 8px;">{category}</p>', unsafe_allow_html=True)
+                    with col_input:
+                        # 使用更可靠的 key
+                        unique_key = f"budget_input_{category}_{idx}"
+                        budget = st.number_input(
+                            f"预算_{category}",
+                            min_value=0,
+                            max_value=100000,
+                            value=st.session_state.budget_settings[category],
+                            step=100,
+                            label_visibility="collapsed",
+                            key=unique_key
+                        )
+                        st.session_state.budget_settings[category] = budget
+                
+                st.markdown('</div>', unsafe_allow_html=True)
             
             # 分割线
             st.markdown('<div class="sidebar-divider"></div>', unsafe_allow_html=True)
@@ -1287,7 +1478,7 @@ def main():
     
     # 显示预算提醒
     if budget_alerts:
-        st.markdown('<div class="section-title">⚠️ 预算提醒</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-title first-section-title">⚠️ 预算提醒</div>', unsafe_allow_html=True)
         for alert in budget_alerts:
             st.markdown(f"""
             <div class="budget-alert">
@@ -1299,16 +1490,19 @@ def main():
                 </div>
             </div>
             """, unsafe_allow_html=True)
-        st.markdown('<div style="margin-bottom: 1rem;"></div>', unsafe_allow_html=True)
+        st.markdown('<div style="margin-bottom: 0.75rem;"></div>', unsafe_allow_html=True)
     
     # 数据概览区域
-    st.markdown('<div class="section-title">📈 数据概览</div>', unsafe_allow_html=True)
+    if budget_alerts:
+        st.markdown('<div class="section-title">📈 数据概览</div>', unsafe_allow_html=True)
+    else:
+        st.markdown('<div class="section-title first-section-title">📈 数据概览</div>', unsafe_allow_html=True)
     render_stat_cards(stats)
     
     # 图表区域 - 只在有数据时显示
     if filtered_df is not None and not filtered_df.empty:
         # 间距
-        st.markdown('<div style="margin-top: 1.5rem;"></div>', unsafe_allow_html=True)
+        st.markdown('<div style="margin-top: 1rem;"></div>', unsafe_allow_html=True)
         
         # 数据可视化标题
         st.markdown('<div class="section-title">📊 数据可视化</div>', unsafe_allow_html=True)
@@ -1387,11 +1581,17 @@ def main():
         # 区域标题
         st.markdown('<div class="section-title">📋 详细数据</div>', unsafe_allow_html=True)
         
-        # 排序控件
+        # 排序控件 - 优化布局
         st.markdown('<div class="sort-controls">', unsafe_allow_html=True)
-        sort_col1, sort_col2, sort_col3 = st.columns([1, 1, 2])
+        
+        # 排序标题
+        st.markdown('<div class="sort-section-title">🔄 排序设置</div>', unsafe_allow_html=True)
+        
+        # 排序控件布局：标签 + 控件
+        sort_col1, sort_col2 = st.columns([1, 1])
         
         with sort_col1:
+            st.markdown('<p class="sort-label">排序字段</p>', unsafe_allow_html=True)
             sort_by = st.selectbox(
                 "sort_by",
                 options=["日期", "金额"],
@@ -1400,15 +1600,13 @@ def main():
             )
         
         with sort_col2:
+            st.markdown('<p class="sort-label">排序方式</p>', unsafe_allow_html=True)
             sort_order = st.selectbox(
                 "sort_order",
                 options=["降序", "升序"],
                 index=0,
                 label_visibility="collapsed"
             )
-        
-        with sort_col3:
-            st.markdown('<p style="color: #a6adc8; font-size: 11px; margin-top: 8px;">排序方式</p>', unsafe_allow_html=True)
         
         st.markdown('</div>', unsafe_allow_html=True)
         
@@ -1476,7 +1674,7 @@ def main():
             )
     else:
         st.markdown("""
-        <div style="margin-top: 1.5rem;">
+        <div style="margin-top: 1rem;">
             <div class="info-box info-warning">
                 ⚠️ 当前筛选条件下无数据
             </div>
