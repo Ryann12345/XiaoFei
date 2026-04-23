@@ -39,24 +39,24 @@ st.markdown("""
     /* 侧边栏背景 - 收窄侧边栏，优化内边距 */
     [data-testid="stSidebar"] {
         background-color: #11111b;
-        width: 300px !important;
+        width: 320px !important;
     }
     
     [data-testid="stSidebar"] > div:first-child {
         background-color: #11111b;
-        width: 300px !important;
+        width: 320px !important;
         padding: 1.5rem 1.25rem !important;
     }
     
-    /* 主内容区 - 扩大空间，确保标题不被截断，增加顶部间距 */
+    /* 主内容区 - 自然双栏布局，确保与侧边栏之间只有合理间距 */
     .main .block-container {
         max-width: none !important;
-        width: calc(100% - 340px) !important;
-        padding-top: 2rem !important;
+        width: calc(100% - 320px - 2rem) !important;
+        padding-top: 3rem !important;
         padding-bottom: 2rem !important;
-        padding-left: 1.5rem !important;
-        padding-right: 1.5rem !important;
-        margin-left: 340px !important;
+        padding-left: 2rem !important;
+        padding-right: 2rem !important;
+        margin-left: 320px !important;
     }
     
     /* 标题样式 */
@@ -67,10 +67,10 @@ st.markdown("""
         padding: 0;
     }
     
-    /* 页面标题 - 确保完整显示，不被截断，增加间距 */
+    /* 页面标题 - 确保完整显示，不被截断，增加足够间距 */
     .page-header {
         text-align: center;
-        padding: 1rem 0 1.5rem 0;
+        padding: 1.5rem 0 2rem 0;
         border-bottom: 1px solid #313244;
         margin-bottom: 2rem;
         white-space: nowrap;
@@ -82,10 +82,11 @@ st.markdown("""
         font-size: 1.5rem;
         margin-bottom: 0;
         display: inline-block;
-        white-space: nowrap;
+        white-space: normal;
         overflow: visible;
         text-overflow: clip;
-        line-height: 1.4;
+        line-height: 1.5;
+        word-wrap: break-word;
     }
     
     /* 区域标题 - 统一间距 */
@@ -690,19 +691,137 @@ st.markdown("""
     }
     
     /* ============================================
-       快捷筛选按钮容器
+       快捷筛选按钮容器 - 优化布局
        ============================================ */
     
     .quick-buttons-container {
-        margin-bottom: 0.5rem;
+        margin-bottom: 1rem;
+    }
+    
+    /* 确保快捷按钮文字完整显示 */
+    .stButton > button {
+        background-color: #181825;
+        color: #cdd6f4;
+        border: 1px solid #313244;
+        border-radius: 8px;
+        padding: 0.5rem 0.75rem;
+        font-weight: 500;
+        font-size: 0.85rem;
+        transition: all 0.3s ease;
+        width: 100%;
+        height: 38px;
+        white-space: nowrap;
+        overflow: visible;
     }
     
     /* 日期标签样式 */
     .date-label {
         text-align: center;
         color: #a6adc8;
-        font-size: 0.7rem;
-        margin-top: 0.25rem;
+        font-size: 0.75rem;
+        margin-top: 0.5rem;
+        line-height: 1.4;
+    }
+    
+    /* ============================================
+       搜索区域容器 - 统一布局
+       ============================================ */
+    
+    .search-section {
+        background-color: rgba(24, 24, 37, 0.5);
+        border-radius: 8px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        border: 1px solid #313244;
+    }
+    
+    .search-input-container {
+        margin-bottom: 0.75rem;
+    }
+    
+    .search-buttons-container {
+        display: flex;
+        gap: 0.75rem;
+    }
+    
+    .search-buttons-container > div {
+        flex: 1;
+    }
+    
+    /* ============================================
+       日期输入框和控件优化
+       ============================================ */
+    
+    /* 确保日期输入框宽度足够 */
+    .stDateInput > div {
+        width: 100% !important;
+    }
+    
+    .stDateInput > div > div > input {
+        width: 100% !important;
+        min-width: 120px;
+    }
+    
+    /* 统一所有输入控件的间距 */
+    .stTextInput,
+    .stDateInput,
+    .stSelectbox,
+    .stMultiSelect,
+    .stNumberInput {
+        margin-bottom: 0.25rem !important;
+    }
+    
+    /* 统一小标题和控件之间的间距 */
+    .sidebar-subtitle + div {
+        margin-top: 0.25rem !important;
+    }
+    
+    /* ============================================
+       预算设置区域优化
+       ============================================ */
+    
+    .budget-section {
+        background-color: rgba(24, 24, 37, 0.5);
+        border-radius: 8px;
+        padding: 1rem;
+        border: 1px solid #313244;
+    }
+    
+    .budget-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.5rem 0;
+    }
+    
+    .budget-item:not(:last-child) {
+        border-bottom: 1px solid #313244;
+    }
+    
+    .budget-item-label {
+        color: #a6adc8;
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+    
+    .budget-item-input {
+        width: 90px;
+    }
+    
+    .budget-item-unit {
+        color: #a6adc8;
+        font-size: 0.75rem;
+        text-align: center;
+        margin-left: 0.25rem;
+    }
+    
+    /* 确保预算输入框宽度统一 */
+    .budget-section .stNumberInput {
+        width: 100% !important;
+    }
+    
+    .budget-section .stNumberInput > div > div > input {
+        width: 100% !important;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -855,7 +974,6 @@ def create_category_pie_chart(expense_df):
             xanchor="center",
             x=0.5,
             font=dict(size=9),
-            itemspacing=15,
             traceorder='normal'
         ),
         margin=dict(l=15, r=15, t=15, b=60)
@@ -1024,8 +1142,7 @@ def create_comparison_bar_chart(filtered_df):
             y=1.02,
             xanchor="right",
             x=1,
-            font=dict(size=9),
-            itemspacing=15
+            font=dict(size=9)
         ),
         margin=dict(l=15, r=15, t=35, b=20),
         bargap=0.15,
@@ -1321,13 +1438,18 @@ def main():
             if 'search_keyword' not in st.session_state:
                 st.session_state.search_keyword = ""
             
+            # 搜索区域容器
+            st.markdown('<div class="search-section">', unsafe_allow_html=True)
+            
             # 搜索输入框
+            st.markdown('<div class="search-input-container">', unsafe_allow_html=True)
             search_input = st.text_input(
                 "search_keyword_input",
                 value=st.session_state.search_keyword,
                 placeholder="输入备注关键词搜索...",
                 label_visibility="collapsed"
             )
+            st.markdown('</div>', unsafe_allow_html=True)
             
             # 搜索按钮 - 点击后才应用搜索
             search_col1, search_col2 = st.columns(2)
@@ -1338,6 +1460,8 @@ def main():
                 if st.button("清除", key="clear_search_btn", use_container_width=True):
                     st.session_state.search_keyword = ""
                     st.rerun()
+            
+            st.markdown('</div>', unsafe_allow_html=True)
             
             # 使用会话状态中的关键词
             search_keyword = st.session_state.search_keyword
@@ -1379,10 +1503,10 @@ def main():
                     if category not in st.session_state.budget_settings:
                         st.session_state.budget_settings[category] = 1000
                     
-                    # 使用唯一的 key
-                    col_label, col_input = st.columns([1, 1])
+                    # 使用更合理的列宽比例：标签占 40%，输入框占 50%，单位占 10%
+                    col_label, col_input, col_unit = st.columns([2, 2, 1])
                     with col_label:
-                        st.markdown(f'<p style="color: #a6adc8; font-size: 0.75rem; margin-top: 8px;">{category}</p>', unsafe_allow_html=True)
+                        st.markdown(f'<p style="color: #a6adc8; font-size: 0.8rem; font-weight: 500; margin-top: 8px;">{category}</p>', unsafe_allow_html=True)
                     with col_input:
                         # 使用更可靠的 key
                         unique_key = f"budget_input_{category}_{idx}"
@@ -1396,6 +1520,8 @@ def main():
                             key=unique_key
                         )
                         st.session_state.budget_settings[category] = budget
+                    with col_unit:
+                        st.markdown('<p style="color: #a6adc8; font-size: 0.75rem; margin-top: 8px; text-align: center;">元</p>', unsafe_allow_html=True)
                 
                 st.markdown('</div>', unsafe_allow_html=True)
             
